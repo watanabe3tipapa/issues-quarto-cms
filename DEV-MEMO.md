@@ -255,3 +255,64 @@ mutation($labelableId: ID!) {
 - `discussionId` を使った「GitHub でコメントする」リンクの実装
 - 画像ローカル保存オプション（`assets/` へのダウンロード）
 - `scripts/` に Discussion 投稿ヘルパー（`createDiscussion` + `addLabelsToLabelable`）を実装して投稿を1ステップ化
+
+---
+
+## 運用記録（2026-08-02 追録）
+
+### 初回公開までの流れ（実施済み）
+
+1. **リポジトリ初期化**
+   - `git init` → ブランチを `main` に設定（`git symbolic-ref HEAD refs/heads/main`）
+   - 未コミット（unborn）のうちに `master` → `main` にしておかないと、workflow の `branches: [main]` トリガーが動かない
+2. **初回コミット + push**
+   - `feat: init Quarto CMS from GitHub Issues/Discussions`（`1bd0540`）
+   - リモート `origin` を追加し `git push -u origin main`
+   - GitHub 側でデフォルトブランチ = `main` になることを確認
+3. **Pages 有効化**（Web UI: Settings > Pages > Source = GitHub Actions）
+4. **記事を Issue として12件投稿**（`status:published` ラベル付き）
+   - 投稿前に `parseQuartoPost` で frontmatter を一括検証（slug 重複・date 形式）
+   - Issue はテンプレートで `status:draft` が付くため、`gh issue create --label status:published` で直接公開
+5. **Discussion を有効化**（Web UI: Settings > Features > Discussions）→ デフォルトカテゴリ6種が自動作成
+   - ただしカテゴリ作成は API 不可のため Web UI 操作が必須
+6. **Discussion を2件投稿**（GraphQL `createDiscussion` + `addLabelsToLabelable`）
+   - 投稿カテゴリは `General`（`blog` カテゴリは未作成のため）
+   - 本文の frontmatter `category: blog` は GitHub の Discussion カテゴリとは独立
+
+### 記事の一覧（14件公開中）
+
+**Issue から（12件）** — Quarto のメリット4本 / CMS 解説4本 / marimo・Python実例・Astro比較
+
+**Discussion から（2件）**
+| # | slug | タイトル |
+|---|---|---|
+| 13 | `astro-vs-quarto-tech-stack` | Astro と Quarto の技術スタックを徹底比較する |
+| 14 | `other-static-site-tools` | 他のツールの利用可能性：GitHub Issues CMS に使える代替ツールを検討する |
+
+### Discussion 投稿の実操作手順（GraphQL）
+
+```bash
+# 1) Discussion 作成（General カテゴリ）
+gh api graphql --input payload.json
+# payload.json = { "query": "mutation($repo:ID!,$title:String!,$body:String!,$cat:ID!){ createDiscussion(input:{repositoryId:$repo,title:$title,body:$body,categoryId:$cat}){ discussion{ id number url } } }", "variables": {...} }
+
+# 2) ラベル付与（labelableId = discussion.id）
+gh api graphql -f query='mutation($labelableId: ID!) {
+  addLabelsToLabelable(input: {labelableId: $labelableId, labelIds: ["LA_kwDOTq-6_88AAAACuYLADw"]}) {
+    labelable { ... on Discussion { number labels(first: 10) { nodes { name } } } }
+  }
+}' -F labelableId="D_kwDOTq-6_84AoNI4"
+```
+
+### ビルド運用で学んだこと
+
+- **Issue / Discussion のイベントで build.yml が大量に起動**するが、`concurrency: { group: pages, cancel-in-progress: true }` により途中のビルドはキャンセルされ、最終ビルドが全記事を反映する（安心して良い）
+- ただしキャンセルされたジョブとの **キャッシュ予約競合**で `actions/cache` の save が失敗する警告が出る → `_freeze` キャッシュは削除した（後述「環境」参照）
+- ビルド所要時間の実績: 依存インストール + Python コード実行を含めて約1.5〜2分
+- Discussion トリガー（`discussion: types: [labeled]`）でビルドが起動することを確認
+
+### 現在の公開状態
+
+- 記事: **14件**（Issue 12 + Discussion 2）すべて公開済み（HTTP 200）
+- sitemap: 17 URL（記事14 + index / about / posts 一覧）
+- サイト: https://watanabe3tipapa.github.io/issues-quarto-cms/
