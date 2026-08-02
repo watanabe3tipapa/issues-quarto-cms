@@ -65,12 +65,22 @@ function toDateString(value) {
   return value;
 }
 
+// slug をディレクトリ名として安全な形に正規化する（パストラバーサル等を防ぐ）。
+export function sanitizeSlug(slug) {
+  if (typeof slug !== "string") return "";
+  return slug
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100);
+}
+
 export function parseQuartoPost(body) {
   const parsed = matter(body ?? "");
   const data = parsed.data ?? {};
   const markdownContent = parsed.content ?? "";
 
-  const slug = data.slug;
+  const slug = sanitizeSlug(data.slug);
   const title = data.title;
   const date = toDateString(data.publishedAt ?? data.date);
   if (!slug) throw new Error("Post missing frontmatter field: slug");

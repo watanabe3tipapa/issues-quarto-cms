@@ -42,10 +42,16 @@ function isPublished(labels) {
 }
 
 async function fetchIssues() {
-  const q = `repo:${ORG_REPO} label:"${CMS_LABEL}" is:issue`;
-  const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&per_page=100`;
-  const data = await ghFetch(url, token);
-  return (data.items || []).filter((issue) => !issue.pull_request);
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const q = `repo:${ORG_REPO} label:"${CMS_LABEL}" is:issue`;
+    const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&per_page=100&page=${page}`;
+    const data = await ghFetch(url, token);
+    const items = (data.items || []).filter((issue) => !issue.pull_request);
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  return all;
 }
 
 async function fetchDiscussions() {
@@ -75,36 +81,50 @@ async function main() {
   let issuesCount = 0;
   let discussionsCount = 0;
   let skipped = 0;
+  let failed = 0;
 
   for (const issue of issues) {
-    const parsed = parseQuartoPost(issue.body);
-    if (written.has(parsed.slug)) {
-      skipped++;
-      continue;
+    try {
+      const parsed = parseQuartoPost(issue.body);
+      if (written.has(parsed.slug)) {
+        skipped++;
+        continue;
+      }
+      const description = buildExcerpt(parsed.description, parsed.markdownContent);
+      writeQuartoPost({ ...parsed, description });
+      written.add(parsed.slug);
+      issuesCount++;
+      console.log(`Generated (Issues): ${parsed.slug}`);
+    } catch (e) {
+      failed++;
+      console.error(`[skip] Issue #${issue.number} ${issue.title || ""}: ${e.message}`);
     }
-    const description = buildExcerpt(parsed.description, parsed.markdownContent);
-    writeQuartoPost({ ...parsed, description });
-    written.add(parsed.slug);
-    issuesCount++;
-    console.log(`Generated (Issues): ${parsed.slug}`);
   }
 
   for (const discussion of discussions) {
-    const parsed = parseQuartoPost(discussion.body);
-    if (written.has(parsed.slug)) {
-      skipped++;
-      continue;
+    try {
+      const parsed = parseQuartoPost(discussion.body);
+      if (written.has(parsed.slug)) {
+        skipped++;
+        continue;
+      }
+      const description = buildExcerpt(parsed.description, parsed.markdownContent);
+      writeQuartoPost({ ...parsed, description, discussionId: discussion.number });
+      written.add(parsed.slug);
+      discussionsCount++;
+      console.log(`Generated (Discussions): ${parsed.slug}`);
+    } catch (e) {
+      failed++;
+      console.error(`[skip] Discussion #${discussion.number}: ${e.message}`);
     }
-    const description = buildExcerpt(parsed.description, parsed.markdownContent);
-    writeQuartoPost({ ...parsed, description, discussionId: discussion.number });
-    written.add(parsed.slug);
-    discussionsCount++;
-    console.log(`Generated (Discussions): ${parsed.slug}`);
   }
 
   console.log(
-    `Done. Issues: ${issuesCount}, Discussions: ${discussionsCount}, skipped (duplicate slug): ${skipped}.`,
+    `Done. Issues: ${issuesCount}, Discussions: ${discussionsCount}, skipped (duplicate slug): ${skipped}, failed: ${failed}.`,
   );
+  if (failed > 0 && written.size === 0 && (issues.length > 0 || discussions.length > 0)) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch((e) => {

@@ -1,12 +1,13 @@
 ---
 title: "Quarto Issues CMS"
 listing:
-  contents: posts
+  contents: posts/*/index.qmd
   sort: "date desc"
   type: grid
   sort-ui: false
   filter-ui: true
   categories: true
+  feed: true
 page-layout: full
 ---
 

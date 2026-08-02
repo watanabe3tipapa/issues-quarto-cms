@@ -114,7 +114,7 @@ npm run dev   # quarto preview
 
 #### 1. ルートの `.md` ファイルが render 対象になる
 
-`quarto render` はプロジェクトルートの `*.md`（`PLAN.md` / `DEV-MEMO.md`）も render 対象にする。
+`quarto render` はプロジェクトルートの `*.md`（`DEV-MEMO.md` 等）も render 対象にする。
 コードフェンス（`{python}` 等）を含む `.md` は
 
 > `ERROR: You must use the .qmd extension for documents with executable code.`
@@ -316,3 +316,30 @@ gh api graphql -f query='mutation($labelableId: ID!) {
 - 記事: **14件**（Issue 12 + Discussion 2）すべて公開済み（HTTP 200）
 - sitemap: 17 URL（記事14 + index / about / posts 一覧）
 - サイト: https://watanabe3tipapa.github.io/issues-quarto-cms/
+
+---
+
+## 総点検（2026-08-02 追録）
+
+### 堅牢化のため実施した修正
+
+- **投稿単位のエラー処理**: `build-from-*.mjs` で1件の frontmatter ミスでもビルド全体が落ちないよう、記事ごとに try/catch でスキップして継続するようにした。全記事が失敗した場合のみ exit code 1。
+- **slug サニタイズ**: `sanitizeSlug()` を追加（小文字化・`[a-z0-9-]` 以外を `-` に置換・先頭末尾の `-` 除去・100文字上限）。パストラバーサルを防止。既存 slug への影響なし（テスト追加）。
+- **Search API のページネーション**: Issues 取得を `per_page=100` × 最大10ページに拡張（1000件まで）。従来は100件超で古い記事が黙って消える恐れがあった。
+- **RSS フィードの実装**: 記事5の「RSS 相当のフィード」記述は実在しなかった。`index.qmd` の listing に `feed: true` を追加し、`_site/index.xml`（RSS 2.0）が実際に生成されることを確認。ナビバーに RSS アイコンも追加。
+- **`.gitignore` に `.venv/` を明示追加**（ローカル開発時の venv 誤コミット防止）。
+
+### 残っている課題（未対応）
+
+- `discussionId` を使った「GitHub でコメントする」リンクの実装（TODO 参照）
+- 画像ローカル保存オプション（`assets/` へのダウンロード）
+- `scripts/` に Discussion 投稿ヘルパーを実装して投稿を1ステップ化
+- freeze を使わないため毎回全 Python コードを再実行（ビルド約1.5〜2分）
+- `v: {python}` コードブロックの非実行表示（動作はしているが画面表示の確認ができていない）
+- 検証済みではないもの: OpenGraph 画像の表示、`v:` ブロックの見た目
+
+### ローカル検証環境メモ
+
+- ローカル render には venv が必要: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- その後 `source .venv/bin/activate && quarto render`
+- ローカルは Python 3.14（CI は 3.12）だが render 成功を確認済み

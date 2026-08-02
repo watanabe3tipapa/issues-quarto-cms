@@ -1,7 +1,7 @@
 ---
 title: "Posts"
 listing:
-  contents: .
+  contents: "*/index.qmd"
   sort: "date desc"
   type: grid
   sort-ui: false

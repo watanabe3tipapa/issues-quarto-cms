@@ -24,6 +24,9 @@ website:
       - href: about.qmd
         text: About
     right:
+      - icon: rss
+        href: index.xml
+        aria-label: RSS
       - icon: github
         href: https://github.com/watanabe3tipapa/issues-quarto-cms
         aria-label: GitHub

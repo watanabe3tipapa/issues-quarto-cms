@@ -63,18 +63,28 @@ async function main() {
 
   cleanPostsDir();
 
+  let generated = 0;
+  let failed = 0;
+
   for (const discussion of discussions) {
-    const parsed = parseQuartoPost(discussion.body);
-    const description = buildExcerpt(parsed.description, parsed.markdownContent);
-    writeQuartoPost({
-      ...parsed,
-      description,
-      discussionId: discussion.number,
-    });
-    console.log(`Generated: ${parsed.slug}`);
+    try {
+      const parsed = parseQuartoPost(discussion.body);
+      const description = buildExcerpt(parsed.description, parsed.markdownContent);
+      writeQuartoPost({
+        ...parsed,
+        description,
+        discussionId: discussion.number,
+      });
+      generated++;
+      console.log(`Generated: ${parsed.slug}`);
+    } catch (e) {
+      failed++;
+      console.error(`[skip] Discussion #${discussion.number}: ${e.message}`);
+    }
   }
 
-  console.log(`Done. ${discussions.length} posts from Discussions.`);
+  console.log(`Done. ${generated} posts from Discussions (${failed} skipped).`);
+  if (failed > 0 && generated === 0 && discussions.length > 0) process.exitCode = 1;
 }
 
 main().catch((e) => {

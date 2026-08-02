@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseQuartoPost, buildExcerpt, writeQuartoPost } from "./common.mjs";
+import { parseQuartoPost, buildExcerpt, sanitizeSlug, writeQuartoPost } from "./common.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -39,6 +39,15 @@ title: No Slug
 `;
 
   assert.throws(() => parseQuartoPost(body), /slug/);
+});
+
+test("sanitizeSlug normalizes unsafe slugs", () => {
+  assert.equal(sanitizeSlug("My First Post!"), "my-first-post");
+  assert.equal(sanitizeSlug("  Hello   World  "), "hello-world");
+  assert.equal(sanitizeSlug("../etc/passwd"), "etc-passwd");
+  assert.equal(sanitizeSlug("----"), "");
+  assert.equal(sanitizeSlug(undefined), "");
+  assert.equal(sanitizeSlug("a".repeat(200)), "a".repeat(100));
 });
 
 test("buildExcerpt falls back to first paragraph", () => {
