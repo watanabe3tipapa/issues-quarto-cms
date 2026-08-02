@@ -71,14 +71,6 @@ jobs:
         with:
           cache-version: 1
 
-      - name: Cache Quarto freeze
-        uses: actions/cache@v4
-        with:
-          path: _freeze
-          key: ${{ runner.os }}-freeze-${{ hashFiles('posts/**') }}
-          restore-keys: |
-            ${{ runner.os }}-freeze-
-
       - name: Check Quarto project
         run: quarto check
 
