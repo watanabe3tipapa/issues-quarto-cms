@@ -1,0 +1,9 @@
+---
+title: "Posts"
+listing:
+  contents: .
+  sort: "date desc"
+  type: grid
+  sort-ui: false
+  filter-ui: false
+---

@@ -1,0 +1,101 @@
+:root {
+  --bg: #f7f4ec;
+  --ink: #111111;
+  --paper: #ffffff;
+  --accent: #e3b341;
+  --border: #111;
+  --shadow: 5px 5px 0 #111;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.navbar {
+  border-bottom: 3px solid var(--border);
+}
+
+.navbar-brand,
+.navbar .nav-link {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.navbar .nav-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+.quarto-grid .quarto-grid-item,
+.quarto-listing .listing-item,
+.listing .listing-item {
+  background: var(--paper);
+  border: 3px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  border-radius: 0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.quarto-grid .quarto-grid-item:hover,
+.quarto-listing .listing-item:hover,
+.listing .listing-item:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--border);
+}
+
+.quarto-grid .quarto-grid-item .card-img,
+.quarto-grid .quarto-grid-item .card-img-top {
+  border-radius: 0;
+  border-bottom: 3px solid var(--border);
+}
+
+.quarto-grid .quarto-grid-item h3,
+.quarto-grid .quarto-grid-item h4 {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.quarto-grid .quarto-grid-item .listing-description {
+  color: #333;
+}
+
+.quarto-grid .quarto-grid-item .listing-date,
+.quarto-grid .quarto-grid-item .listing-categories {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.8rem;
+}
+
+a {
+  color: #0d6efd;
+  text-decoration-thickness: 2px;
+}
+
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+code {
+  background: #f0e9d8;
+  border: 2px solid var(--border);
+  color: var(--ink);
+  padding: 0.1em 0.35em;
+  border-radius: 0;
+}
+
+.title-block-banner .title {
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.card {
+  border-radius: 0;
+}
+
+.page-footer {
+  border-top: 3px solid var(--border);
+}

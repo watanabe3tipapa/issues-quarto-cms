@@ -1,0 +1,8 @@
+# Quarto で Python コードブロックを実行するための依存関係
+# 記事に Python コードを書かない場合は空のままで問題ありません。
+jupyter
+marimo
+numpy
+pandas
+matplotlib
+seaborn

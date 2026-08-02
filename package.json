@@ -1,0 +1,17 @@
+{
+  "name": "issues-quarto-cms",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub Issues / Discussions を CMS にした Quarto ブログ",
+  "scripts": {
+    "generate": "node scripts/build-from-both.mjs",
+    "render": "quarto render",
+    "build": "npm run generate && npm run render",
+    "dev": "quarto preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  }
+}

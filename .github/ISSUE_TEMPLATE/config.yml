@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Pages
+    url: https://watanabe3tipapa.github.io/issues-quarto-cms/
+    about: 生成されたサイトを確認する

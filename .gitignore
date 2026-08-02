@@ -1,0 +1,9 @@
+node_modules/
+_site/
+_freeze/
+.quarto/
+.DS_Store
+posts/*/
+
+/.quarto/
+**/*.quarto_ipynb

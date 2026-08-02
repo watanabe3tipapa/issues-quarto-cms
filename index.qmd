@@ -1,0 +1,16 @@
+---
+title: "Quarto Issues CMS"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: grid
+  sort-ui: false
+  filter-ui: true
+  categories: true
+page-layout: full
+---
+
+GitHub の **Issue / Discussion を原稿として書き、GitHub Actions が自動で Quarto ブログを生成して GitHub Pages に公開**する CMS です。
+
+- 記事はこのリポジトリの Issue / Discussion に `status:published` ラベルを付けるだけで公開されます。
+- R / Python のコードブロックはそのまま実行され、図や表が HTML に埋め込まれます。

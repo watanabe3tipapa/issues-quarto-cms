@@ -1,0 +1,12 @@
+---
+title: "About"
+---
+
+このサイトは **GitHub Issues / Discussions を CMS にした Quarto ブログ**です。
+
+- **原稿**: GitHub Issues / Discussions（1投稿 = 1 Issue / Discussion）
+- **変換**: GitHub Actions + Node.js（`status:published` ラベルの記事だけを `.qmd` に変換）
+- **生成**: Quarto（`quarto render`）で一覧・個別ページを静的生成
+- **公開**: GitHub Pages
+
+記事を書くには、[New Issue](https://github.com/watanabe3tipapa/issues-quarto-cms/issues/new/choose) または Discussion から「Blog Post」テンプレートを選び、frontmatter と本文を編集して作成してください。

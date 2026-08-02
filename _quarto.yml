@@ -1,0 +1,44 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - about.qmd
+    - posts/
+
+website:
+  title: "Quarto Issues CMS"
+  description: "GitHub Issues / Discussions を CMS にした Quarto ブログ"
+  site-url: "https://watanabe3tipapa.github.io/issues-quarto-cms/"
+  repo-url: "https://github.com/watanabe3tipapa/issues-quarto-cms"
+  repo-actions: [issue]
+  open-graph: true
+  search: true
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: posts/index.qmd
+        text: Posts
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/watanabe3tipapa/issues-quarto-cms
+        aria-label: GitHub
+  page-footer:
+    center: "© 2026 watanabe3tipapa. Built with [Quarto](https://quarto.org/)"
+
+execute:
+  freeze: auto
+  execute-dir: project
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 2
+    code-copy: true
+    code-overflow: wrap
