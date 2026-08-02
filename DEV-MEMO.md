@@ -176,11 +176,11 @@ frontmatter の `draft` フィールドは実装しない。公開制御は `sta
 ### 環境
 
 - Quarto: 1.9.37（CI では `quarto-dev/quarto-actions/setup@v2` で `version: 1.9.37` にピン）
-- Node: v25.9.0（ローカル）/ 20（CI）
+- Node: v25.9.0（ローカル）/ 22（CI）
 - CI では `actions/upload-pages-artifact@v3` + `deploy-pages@v4` で `_site/` を公開
+- `_freeze` キャッシュ（`actions/cache`）を使うには `permissions` に **`actions: write`** が必要（無いと cache write が拒否されビルドは成功するが警告が出る）
 
 ### 今後の TODO（未対応）
 
-- GitHub リポジトリ作成・初回コミット・Pages 有効化
 - `discussionId` を使った「GitHub でコメントする」リンクの実装
 - 画像ローカル保存オプション（`assets/` へのダウンロード）
