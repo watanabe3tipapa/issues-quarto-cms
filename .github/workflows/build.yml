@@ -77,6 +77,12 @@ jobs:
       - name: Render Quarto site
         run: quarto render
 
+      - name: Generate eye-catch images for posts without figures
+        run: node scripts/eyecatch.mjs
+
+      - name: Re-render listing pages (home / archive)
+        run: quarto render index.qmd posts/index.qmd
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

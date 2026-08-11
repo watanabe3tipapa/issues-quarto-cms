@@ -343,3 +343,26 @@ gh api graphql -f query='mutation($labelableId: ID!) {
 - ローカル render には venv が必要: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 - その後 `source .venv/bin/activate && quarto render`
 - ローカルは Python 3.14（CI は 3.12）だが render 成功を確認済み
+
+---
+
+## アイキャッチ自動生成（2026-08-11 追録）
+
+### 背景
+
+Quarto の grid listing は、記事に **図（generated figure）があれば先頭図を自動サムネイル**にし、無ければ空白のプレースホルダー（ベタ塗り）になる。チャート記事は現状維持し、それ以外に自動アイキャッチを付けた。
+
+### 実装（`scripts/eyecatch.mjs`）
+
+- `quarto render`（本番 render）の**後**に実行する post-render ステップ
+- 各 `posts/{slug}/` を走査し、**出力 `_site/posts/{slug}/index_files/` に図版が無い記事だけ** `cover.svg` を生成して frontmatter に `image: cover.svg` を注入
+- 続けて `quarto render index.qmd posts/index.qmd` で **listing 2ページだけ再 render**（Python 再実行なし・数秒）→ カードと RSS が最新化
+- SVG は slug のハッシュから6種の neo brutalism パレットとモチーフ配置を決定的に選定。タイトルはトークン（ASCII 語を分割しない）単位で最大3行に自動折り返し
+- cover.svg はソース `posts/{slug}/` と `_site/posts/{slug}/` の両方に書く（ターゲット render は記事本体を再レンダーしないため）
+
+### 注意点（検証済み）
+
+- Quarto が自動サムネイルに使う図版は **`_site` 出力側の `index_files/`**。ソース `posts/{slug}/` を見るのは誤検出になる（最初にハマった点）
+- `image:` frontmatter は **listing カードと RSS にのみ影響**し、記事ページ本文には表示されない（確認済み）
+- YAML 値が `*` で始まる場合は引用符が必要（`contents: "*/index.qmd"`）※ listings の既知の罠
+- 再ビルド時は build-from-both が frontmatter を上書きするため、毎回 eyecatch が再注入する（冪等）
