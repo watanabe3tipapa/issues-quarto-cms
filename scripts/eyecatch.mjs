@@ -149,21 +149,26 @@ function coverSvg({ slug, title }) {
   const labelY = 268 + titleHeight + 60;
 
   const shapes = [];
-  const paint = `${p.accent} ${p.soft} ${p.ink}`.split(" ");
-  // 右上の大きな円
-  shapes.push(`<circle cx="${rnd() * 240 + 960}" cy="${rnd() * 120 + 70}" r="${rnd() * 60 + 70}" fill="${p.accent}"/>`);
-  // 周囲の小図形（正方形・×・三角）
-  const motifs = [
+  // 右上の大きな円（タイトル領域 x<=1090 / バンド y=590 と重ならない範囲に収める）
+  shapes.push(`<circle cx="${950 + rnd() * 140}" cy="${60 + rnd() * 60}" r="${70 + rnd() * 40}" fill="${p.accent}"/>`);
+  // 右下の空き領域（x>950, y 460〜560）に小さなモチーフを整列配置。
+  // タイトル（y<=400）・slug ラベル（左寄り・y=568）・バンド（y=590）と重ならない。
+  const spots = [
+    { x: 985, y: 470 },
+    { x: 1070, y: 506 },
+    { x: 1142, y: 540 },
+  ];
+  const motifKinds = [
     (x, y, s, c) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}"/>`,
     (x, y, s, c) =>
-      `<path d="M ${x} ${y} h ${s} v ${s} h -${s} z M ${x} ${y} l ${s} ${s} M ${x + s} ${y} l -${s} ${s}" stroke="${c}" stroke-width="10" fill="none"/>`,
-    (x, y, s, c) =>
-      `<path d="M ${x + s / 2} ${y} L ${x + s} ${y + s} L ${x} ${y + s} Z" fill="${c}"/>`,
+      `<path d="M ${x} ${y} h ${s} v ${s} h -${s} z M ${x} ${y} l ${s} ${s} M ${x + s} ${y} l -${s} ${s}" stroke="${c}" stroke-width="9" fill="none"/>`,
+    (x, y, s, c) => `<circle cx="${x}" cy="${y}" r="${s / 2}" fill="${c}"/>`,
   ];
-  for (let i = 0; i < 4; i++) {
-    const fn = motifs[Math.floor(rnd() * motifs.length)];
-    shapes.push(fn(860 + rnd() * 250, 240 + rnd() * 180, 34 + rnd() * 40, paint[Math.floor(rnd() * paint.length)]));
-  }
+  spots.forEach((spot, i) => {
+    const size = 28 + rnd() * 14;
+    const color = i === 1 ? p.soft : p.accent;
+    shapes.push(motifKinds[i](spot.x + (rnd() * 8 - 4), spot.y + (rnd() * 8 - 4), size, color));
+  });
   // 下部の斜線バンド
   const bandY = 590;
   let band = "";
