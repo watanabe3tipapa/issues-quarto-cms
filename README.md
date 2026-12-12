@@ -128,7 +128,13 @@ npm run render
 
 ## 画像の扱い
 
-Issue / Discussion 本文にドラッグ&ドロップで貼り付けた画像は GitHub が生成する絶対 URL を使って表示します。リポジトリ側で画像をダウンロードして保存する処理は実装していません。
+Issue / Discussion 本文にドラッグ&ドロップで貼り付けた画像（GitHub 添付 URL）は、記事生成時（GitHub Actions / `npm run generate`）に `posts/{slug}/assets/` へダウンロードされ、参照も `assets/<file>` の相対パスに書き換わります（生成物は `.gitignore` 対象で、ビルドごとに再ダウンロードされます）。ダウンロードに失敗した画像は警告を出して元の URL のまま表示します。コードフェンス内の画像表記は対象外です。
+
+動作は環境変数 `LOCALIZE_IMAGES` で切り替えます（既定: `github`）。
+
+- `github`（既定）: GitHub 添付画像（`user-images.githubusercontent.com` / `github.com/user-attachments` 等）のみローカル化
+- `all`: 全ての http(s) 画像をローカル化（プライベートホストは除外）
+- `false`: ローカル化しない（従来どおり外部 URL のまま）
 
 ## 注意点・制約
 

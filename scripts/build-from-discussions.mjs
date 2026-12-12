@@ -1,5 +1,6 @@
 import {
   CMS_LABEL,
+  applyImageLocalization,
   buildExcerpt,
   cleanPostsDir,
   ghGraphql,
@@ -69,9 +70,10 @@ async function main() {
   for (const discussion of discussions) {
     try {
       const parsed = parseQuartoPost(discussion.body);
-      const description = buildExcerpt(parsed.description, parsed.markdownContent);
+      const localized = await applyImageLocalization(parsed);
+      const description = buildExcerpt(localized.description, localized.markdownContent);
       writeQuartoPost({
-        ...parsed,
+        ...localized,
         description,
         discussionId: discussion.number,
       });

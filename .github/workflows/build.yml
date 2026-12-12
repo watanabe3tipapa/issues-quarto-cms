@@ -43,6 +43,8 @@ jobs:
         env:
           REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 記事生成時に GitHub 添付画像を posts/{slug}/assets/ へ保存（false で無効、all で全URL対象）
+          LOCALIZE_IMAGES: "github"
         run: node scripts/build-from-both.mjs
 
       - name: Setup Quarto

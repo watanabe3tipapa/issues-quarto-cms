@@ -6,7 +6,7 @@ GitHub Issues / Discussions を CMS にした Quarto ブログの開発メモ。
 
 - 記事ディレクトリ: フラット構造 `posts/{slug}/index.qmd`
 - コード実行: Python をデフォルト有効、R は環境変数 `ENABLE_R` でオプション
-- 画像: 外部 URL のまま（GitHub が自動変換した URL を参照、ダウンロード処理なし）
+- 画像: ビルド時に GitHub 添付画像を `posts/{slug}/assets/` へダウンロードし相対参照に書き換え（`LOCALIZE_IMAGES`、既定 `github`。詳細は末尾の追録参照）
 - 出力先: `quarto render` → `_site/` → GitHub Pages (Project Site)
 
 ## ディレクトリ構成
@@ -253,7 +253,7 @@ mutation($labelableId: ID!) {
 ### 今後の TODO（未対応）
 
 - `discussionId` を使った「GitHub でコメントする」リンクの実装
-- 画像ローカル保存オプション（`assets/` へのダウンロード）
+- ~~画像ローカル保存オプション（`assets/` へのダウンロード）~~ → 実装済み（末尾の追録参照）
 - `scripts/` に Discussion 投稿ヘルパー（`createDiscussion` + `addLabelsToLabelable`）を実装して投稿を1ステップ化
 
 ---
@@ -332,7 +332,7 @@ gh api graphql -f query='mutation($labelableId: ID!) {
 ### 残っている課題（未対応）
 
 - `discussionId` を使った「GitHub でコメントする」リンクの実装（TODO 参照）
-- 画像ローカル保存オプション（`assets/` へのダウンロード）
+- ~~画像ローカル保存オプション（`assets/` へのダウンロード）~~ → 実装済み（末尾の追録参照）
 - `scripts/` に Discussion 投稿ヘルパーを実装して投稿を1ステップ化
 - freeze を使わないため毎回全 Python コードを再実行（ビルド約1.5〜2分）
 - `v: {python}` コードブロックの非実行表示（動作はしているが画面表示の確認ができていない）
@@ -366,3 +366,33 @@ Quarto の grid listing は、記事に **図（generated figure）があれば�
 - `image:` frontmatter は **listing カードと RSS にのみ影響**し、記事ページ本文には表示されない（確認済み）
 - YAML 値が `*` で始まる場合は引用符が必要（`contents: "*/index.qmd"`）※ listings の既知の罠
 - 再ビルド時は build-from-both が frontmatter を上書きするため、毎回 eyecatch が再注入する（冪等）
+
+---
+
+## 画像ローカル保存（2026-12-12 追録）
+
+### 実装（`scripts/lib/common.mjs`）
+
+- `applyImageLocalization()` を `build-from-{both,issues,discussions}.mjs` の parse 直後に挟む。`localizeImagesInMarkdown()` が本文画像をダウンロードし、`posts/{slug}/assets/<file>` に保存して参照を相対パスに書き換える（Quarto が `_site/posts/{slug}/assets/` へコピーすることを検証済み）
+- 対象記法: Markdown 画像（インライン・参照定義・`<url>` 形式）、HTML `<img src>`。フェンスコードブロック（``` / ~~~）内は対象外（`how-to-write-posts` の例示画像を誤って取得しないため）
+- ファイル名: URLパス末尾の sanitize 済み basename。拡張子が無い場合は Content-Type から付与（`user-attachments/assets/<uuid>` → `<uuid>.jpg` 等）。同名衝突時は URL の sha256 先頭8桁で回避
+
+### 環境変数 `LOCALIZE_IMAGES`（既定 `github` = 有効）
+
+| 値 | 動作 |
+|---|---|
+| 未指定 / `true` / `github` | GitHub 添付のみ（`user-images.githubusercontent.com`、`github.com/user-attachments/`、`/assets/` 形式） |
+| `all` | 全 http(s) 画像（localhost / プライベートIP / `.local` 等は除外） |
+| `false` / `0` / `off` | 無効（従来動作） |
+
+### 失敗時の扱い
+
+- タイムアウト 15 秒・サイズ上限 10 MiB・非画像 Content-Type は失敗として警告（`[warn] Image download failed ...`）を出し、元の URL のまま継続する（1件の失敗でビルドを落とさない。既存の投稿単位エラー処理と同じ方針）
+- 認証情報は外部へ送らない（Authorization ヘッダなし）。ダウンロード先は GitHub 公開添付 URL を想定
+- 生成物は `posts/*/` ごと `.gitignore` 対象のため、画像もリポジトリには含まれず、毎ビルド再ダウンロードされる
+
+### 検証
+
+- `npm test`: 9件 pass（モード解決・対象判定・ダウンロードと書き換え・フェンス除外・失敗時継続・off モード）
+- 実データ `npm run generate`: 17記事（Issue 15 + Discussion 2）生成、警告なし（現行記事に実画像は無く、#7 のプレースホルダはフェンス内で正しくスキップ）
+- 合成記事で `quarto render`: `assets/pic.png` が `_site` へコピーされ `<img src="assets/pic.png">` になることを確認（検証後削除）

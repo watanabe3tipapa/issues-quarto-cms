@@ -1,5 +1,6 @@
 import {
   CMS_LABEL,
+  applyImageLocalization,
   buildExcerpt,
   cleanPostsDir,
   ghFetch,
@@ -90,8 +91,9 @@ async function main() {
         skipped++;
         continue;
       }
-      const description = buildExcerpt(parsed.description, parsed.markdownContent);
-      writeQuartoPost({ ...parsed, description });
+      const localized = await applyImageLocalization(parsed);
+      const description = buildExcerpt(localized.description, localized.markdownContent);
+      writeQuartoPost({ ...localized, description });
       written.add(parsed.slug);
       issuesCount++;
       console.log(`Generated (Issues): ${parsed.slug}`);
@@ -108,8 +110,9 @@ async function main() {
         skipped++;
         continue;
       }
-      const description = buildExcerpt(parsed.description, parsed.markdownContent);
-      writeQuartoPost({ ...parsed, description, discussionId: discussion.number });
+      const localized = await applyImageLocalization(parsed);
+      const description = buildExcerpt(localized.description, localized.markdownContent);
+      writeQuartoPost({ ...localized, description, discussionId: discussion.number });
       written.add(parsed.slug);
       discussionsCount++;
       console.log(`Generated (Discussions): ${parsed.slug}`);

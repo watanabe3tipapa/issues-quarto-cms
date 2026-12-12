@@ -1,5 +1,6 @@
 import {
   CMS_LABEL,
+  applyImageLocalization,
   buildExcerpt,
   cleanPostsDir,
   ghFetch,
@@ -35,8 +36,9 @@ async function main() {
   for (const issue of issues) {
     try {
       const parsed = parseQuartoPost(issue.body);
-      const description = buildExcerpt(parsed.description, parsed.markdownContent);
-      writeQuartoPost({ ...parsed, description });
+      const localized = await applyImageLocalization(parsed);
+      const description = buildExcerpt(localized.description, localized.markdownContent);
+      writeQuartoPost({ ...localized, description });
       generated++;
       console.log(`Generated: ${parsed.slug}`);
     } catch (e) {
